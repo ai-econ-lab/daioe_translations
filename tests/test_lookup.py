@@ -57,3 +57,24 @@ def test_load_translation_map(tmp_path: Path, taxonomy: str) -> None:
         3: {"111": "111 Title 3", "000": "000 Armed forces"},
         4: {"1111": "1111 Title 4", "0000": "0000 Armed forces"},
     }
+
+
+def test_load_translation_map_cleans_titles(tmp_path: Path) -> None:
+    """Titles are trimmed, and rows without a code or a title are ignored."""
+    workbook = openpyxl.Workbook()
+    for level in LEVELS:
+        sheet = workbook.create_sheet(TAXONOMIES["ssyk96"].sheet_name(level))
+        sheet.append(["code", "title"])
+        sheet.append([int("1" * level), " Architects "])
+        sheet.append([int("2" * level), None])
+        sheet.append([int("3" * level), "  "])
+        sheet.append([None, "Title without a code"])
+    map_path = tmp_path / "titles.xlsx"
+    workbook.save(map_path)
+
+    assert load_translation_map(map_path, "ssyk96") == {
+        1: {"1": "1 Architects"},
+        2: {"11": "11 Architects"},
+        3: {"111": "111 Architects"},
+        4: {"1111": "1111 Architects"},
+    }

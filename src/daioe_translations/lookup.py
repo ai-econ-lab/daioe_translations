@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-import pandas as pd
 import polars as pl
 
+from daioe_translations.excel import read_excel
 from daioe_translations.taxonomy import LEVELS, TAXONOMIES
 
 
@@ -29,12 +29,13 @@ def load_translation_map(map_path: Path, taxonomy: str) -> dict[int, dict[str, s
     Load the English labels for every level of a taxonomy.
 
     Returns a dictionary mapping each level to a lookup table (code -> "code Title").
+    Titles are trimmed, and rows without a code or a title are ignored.
     """
     spec = TAXONOMIES[taxonomy]
     translation_maps = {}
 
     for level in LEVELS:
-        pdf = pd.read_excel(
+        titles = read_excel(
             map_path,
             sheet_name=spec.sheet_name(level),
             skiprows=spec.skip_rows,
@@ -42,16 +43,12 @@ def load_translation_map(map_path: Path, taxonomy: str) -> dict[int, dict[str, s
             names=["code", "title"],
         )
 
-        # Going through a dict avoids a pyarrow dependency
-        df = (
-            pl.DataFrame(pdf.to_dict(orient="list"))
-            .drop_nulls()
-            .with_columns(code=normalize_code_expr("code", level))
-            .filter(pl.col("code").is_not_null())
-        )
+        titles = titles.with_columns(
+            code=normalize_code_expr("code", level),
+            title=pl.col("title").str.strip_chars(),
+        ).filter(pl.col("code").is_not_null(), pl.col("title") != "")
         translation_maps[level] = {
-            code: f"{code} {title}"
-            for code, title in df.select("code", "title").iter_rows()
+            code: f"{code} {title}" for code, title in titles.iter_rows()
         }
 
     return translation_maps

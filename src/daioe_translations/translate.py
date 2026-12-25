@@ -3,9 +3,9 @@
 from pathlib import Path
 from typing import NamedTuple
 
-import pandas as pd
 import polars as pl
 
+from daioe_translations.excel import read_excel
 from daioe_translations.lookup import load_translation_map, normalize_code_expr
 
 
@@ -55,8 +55,7 @@ def process_taxonomy(
         print(f"Error: {input_path} not found.")
         return
 
-    # Reading with pandas keeps missing values as NaN in the CSV output
-    df = pl.DataFrame(pd.read_excel(input_path).to_dict(orient="list"))
+    df = read_excel(input_path)
     translation_maps = load_translation_map(
         translation_dir / f"{taxonomy}_en.xlsx", taxonomy
     )

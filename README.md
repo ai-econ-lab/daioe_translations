@@ -25,6 +25,7 @@ and writes translated CSV files.
 │   ├── daioe_ssyk96_translated.csv
 │   └── daioe_ssyk2012_translated.csv
 ├── src/daioe_translations/
+│   ├── excel.py
 │   ├── taxonomy.py
 │   ├── lookup.py
 │   └── translate.py
@@ -103,7 +104,8 @@ English title is found, the original cell is replaced with:
 {code} {English title}
 ```
 
-If no matching translation is found, the original value is preserved. This keeps
+Extra spaces around the English titles are removed. If no matching translation is
+found, or its title is blank, the original value is preserved. This keeps
 the data complete while still enriching all matched SSYK labels.
 
 ## Translation Sources
