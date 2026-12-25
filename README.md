@@ -24,7 +24,12 @@ and writes translated CSV files.
 ├── 03_translated_files/
 │   ├── daioe_ssyk96_translated.csv
 │   └── daioe_ssyk2012_translated.csv
-├── translation.py
+├── src/daioe_translations/
+│   ├── taxonomy.py
+│   ├── lookup.py
+│   └── translate.py
+├── tests/
+├── main.py
 ├── pyproject.toml
 └── uv.lock
 ```
@@ -47,7 +52,7 @@ uv sync
 Run the translation script:
 
 ```bash
-uv run python translation.py
+uv run python main.py
 ```
 
 Translated outputs are written to:
@@ -57,6 +62,16 @@ Translated outputs are written to:
 
 The script also prints match statistics for each SSYK level so unmatched codes
 can be checked after running.
+
+Run the tests:
+
+```bash
+uv run pytest
+```
+
+The tests also check that the original data still produces the exact files in
+`03_translated_files/`. If you update the data or the translation tables on
+purpose, run `main.py` first to refresh those files.
 
 ## Input Files
 
@@ -101,5 +116,3 @@ the data complete while still enriching all matched SSYK labels.
 - Existing files in `03_translated_files/` are overwritten when the script is
   run.
 - Missing input files are reported in the terminal and skipped.
-- Temporary normalization columns are used internally and are not included in
-  the final CSV outputs.
