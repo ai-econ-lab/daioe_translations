@@ -9,7 +9,7 @@ SSYK occupation classification labels in DAIOE data into English.
 
 The utility supports both SSYK 96 and SSYK 2012. It reads the original Excel
 workbooks, matches SSYK codes at levels 1-4 against English translation tables,
-and writes translated CSV files.
+and writes translated Parquet files.
 
 ## Repository Structure
 
@@ -22,8 +22,8 @@ and writes translated CSV files.
 │   ├── ssyk96_en.xlsx
 │   └── ssyk2012_en.xlsx
 ├── 03_translated_files/
-│   ├── daioe_ssyk96_translated.csv
-│   └── daioe_ssyk2012_translated.csv
+│   ├── daioe_ssyk96_translated.parquet
+│   └── daioe_ssyk2012_translated.parquet
 ├── src/daioe_translations/
 │   ├── excel.py
 │   ├── taxonomy.py
@@ -58,8 +58,8 @@ uv run python main.py
 
 Translated outputs are written to:
 
-- `03_translated_files/daioe_ssyk96_translated.csv`
-- `03_translated_files/daioe_ssyk2012_translated.csv`
+- `03_translated_files/daioe_ssyk96_translated.parquet`
+- `03_translated_files/daioe_ssyk2012_translated.parquet`
 
 The script also prints match statistics for each SSYK level so unmatched codes
 can be checked after running.
@@ -118,3 +118,4 @@ the data complete while still enriching all matched SSYK labels.
 - Existing files in `03_translated_files/` are overwritten when the script is
   run.
 - Missing input files are reported in the terminal and skipped.
+- Missing scores are stored as null in the Parquet files.

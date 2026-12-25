@@ -67,6 +67,6 @@ def process_taxonomy(
             f"(Missing: {total - matched})"
         )
 
-    output_path = output_dir / f"daioe_{taxonomy}_translated.csv"
-    df.write_csv(output_path)
+    output_path = output_dir / f"daioe_{taxonomy}_translated.parquet"
+    df.write_parquet(output_path)
     print(f"Result saved to: {output_path}\n")
