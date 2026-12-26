@@ -4,6 +4,40 @@
   <img src="logos/lab.svg" alt="AI-Econ Lab logo" width="200" height="">
 </p>
 
+```mermaid
+flowchart TB
+    accTitle: How the DAIOE files are translated and used
+    accDescr: The original DAIOE Excel files and the English SSYK titles go into main.py, which matches the codes and replaces the Swedish titles. The translated Parquet files are read by the years and regions explorers. The months explorer uses the dataset of the years explorer.
+
+    original["01_original_data/<br/>DAIOE scores, Swedish titles"]:::data
+    titles["02_translation_files/<br/>English SSYK titles"]:::data
+
+    subgraph script["main.py, run by hand"]
+        direction LR
+        match["match the SSYK codes<br/>at levels 1 to 4"]:::step --> replace["replace the<br/>Swedish titles"]:::step
+    end
+
+    translated["03_translated_files/<br/>DAIOE scores, English titles"]:::data
+    years["Years explorer"]:::result
+    regions["Regions explorer"]:::result
+    months["Months explorer"]:::result
+
+    original --> script
+    titles --> script
+    script --> translated
+    translated -->|SSYK 2012| years
+    translated -->|SSYK 2012| regions
+    years -->|its dataset| months
+
+    classDef data fill:#e4e4e4,stroke:#4e4e4e,color:#1a1a1a
+    classDef step fill:#ffffff,stroke:#4e4e4e,color:#1a1a1a
+    classDef result fill:#dccfe9,stroke:#6a408d,color:#1a1a1a
+    style script fill:none,stroke:#7e7e7e
+    linkStyle default stroke:#7e7e7e
+```
+
+Gray boxes are data, white boxes are steps, and purple boxes are the apps that use the result: [years](https://github.com/ai-econ-lab/AI_Econ_daioe_years_v2), [regions](https://github.com/ai-econ-lab/AI_Econ_daioe_years_regions) and [months](https://github.com/ai-econ-lab/AI_Econ_daioe_months_v2).
+
 This repository contains the script and lookup files used to translate Swedish
 SSYK occupation classification labels in DAIOE data into English.
 
